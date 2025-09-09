@@ -1,0 +1,267 @@
+{
+  "timestamp": "2025-08-08T10:18:42.036Z",
+  "summary": {
+    "total": 51,
+    "passed": 49,
+    "failed": 2,
+    "warnings": 0,
+    "successRate": "96.1"
+  },
+  "details": [
+    {
+      "status": "PASS",
+      "message": "Required file exists: src/app.js",
+      "timestamp": "2025-08-08T10:18:41.682Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Required file exists: server.js",
+      "timestamp": "2025-08-08T10:18:41.684Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Required file exists: package.json",
+      "timestamp": "2025-08-08T10:18:41.685Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Required file exists: prisma/schema.prisma",
+      "timestamp": "2025-08-08T10:18:41.685Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Required file exists: .env",
+      "timestamp": "2025-08-08T10:18:41.686Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Required directory exists: src/controllers",
+      "timestamp": "2025-08-08T10:18:41.687Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Required directory exists: src/routes",
+      "timestamp": "2025-08-08T10:18:41.688Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Required directory exists: src/middleware",
+      "timestamp": "2025-08-08T10:18:41.688Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Required directory exists: src/utils",
+      "timestamp": "2025-08-08T10:18:41.689Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Required directory exists: src/config",
+      "timestamp": "2025-08-08T10:18:41.690Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Required directory exists: src/tests",
+      "timestamp": "2025-08-08T10:18:41.690Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Database connection successful",
+      "timestamp": "2025-08-08T10:18:41.714Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Table User exists and accessible (3 records)",
+      "timestamp": "2025-08-08T10:18:41.744Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Table Physician exists and accessible (6 records)",
+      "timestamp": "2025-08-08T10:18:41.748Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Table Hospital exists and accessible (8 records)",
+      "timestamp": "2025-08-08T10:18:41.751Z"
+    },
+    {
+      "status": "FAIL",
+      "message": "Table SurveyForm not accessible: Cannot read properties of undefined (reading 'count')",
+      "timestamp": "2025-08-08T10:18:41.752Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Database relationships properly configured",
+      "timestamp": "2025-08-08T10:18:41.764Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Middleware properly exported: src/middleware/auth.js",
+      "timestamp": "2025-08-08T10:18:41.839Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Middleware properly exported: src/middleware/authorization.js",
+      "timestamp": "2025-08-08T10:18:41.841Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Middleware properly exported: src/middleware/validation.js",
+      "timestamp": "2025-08-08T10:18:41.843Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Middleware properly exported: src/middleware/errorHandler.js",
+      "timestamp": "2025-08-08T10:18:41.844Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Error handling middleware integrated in app.js",
+      "timestamp": "2025-08-08T10:18:41.845Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Route properly exported: src/routes/auth.js",
+      "timestamp": "2025-08-08T10:18:42.003Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Route integrated in app.js: src/routes/auth.js",
+      "timestamp": "2025-08-08T10:18:42.004Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Route properly exported: src/routes/users.js",
+      "timestamp": "2025-08-08T10:18:42.007Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Route integrated in app.js: src/routes/users.js",
+      "timestamp": "2025-08-08T10:18:42.007Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Route properly exported: src/routes/physicians.js",
+      "timestamp": "2025-08-08T10:18:42.010Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Route integrated in app.js: src/routes/physicians.js",
+      "timestamp": "2025-08-08T10:18:42.010Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Route properly exported: src/routes/hospitals.js",
+      "timestamp": "2025-08-08T10:18:42.013Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Route integrated in app.js: src/routes/hospitals.js",
+      "timestamp": "2025-08-08T10:18:42.013Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Route properly exported: src/routes/surveyForms.js",
+      "timestamp": "2025-08-08T10:18:42.017Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Route integrated in app.js: src/routes/surveyForms.js",
+      "timestamp": "2025-08-08T10:18:42.017Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Controller properly exported: src/controllers/authController.js",
+      "timestamp": "2025-08-08T10:18:42.019Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Controller has 3 methods: src/controllers/authController.js",
+      "timestamp": "2025-08-08T10:18:42.019Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Controller properly exported: src/controllers/userController.js",
+      "timestamp": "2025-08-08T10:18:42.020Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Controller has 4 methods: src/controllers/userController.js",
+      "timestamp": "2025-08-08T10:18:42.020Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Controller properly exported: src/controllers/physicianController.js",
+      "timestamp": "2025-08-08T10:18:42.021Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Controller has 3 methods: src/controllers/physicianController.js",
+      "timestamp": "2025-08-08T10:18:42.021Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Controller properly exported: src/controllers/hospitalController.js",
+      "timestamp": "2025-08-08T10:18:42.022Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Controller has 3 methods: src/controllers/hospitalController.js",
+      "timestamp": "2025-08-08T10:18:42.022Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Controller properly exported: src/controllers/surveyFormController.js",
+      "timestamp": "2025-08-08T10:18:42.023Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Controller has 4 methods: src/controllers/surveyFormController.js",
+      "timestamp": "2025-08-08T10:18:42.023Z"
+    },
+    {
+      "status": "PASS",
+      "message": "checkEmail method exists in auth controller",
+      "timestamp": "2025-08-08T10:18:42.025Z"
+    },
+    {
+      "status": "PASS",
+      "message": "login method exists in auth controller",
+      "timestamp": "2025-08-08T10:18:42.025Z"
+    },
+    {
+      "status": "PASS",
+      "message": "register method exists in auth controller",
+      "timestamp": "2025-08-08T10:18:42.026Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Authentication middleware properly configured",
+      "timestamp": "2025-08-08T10:18:42.026Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Authorization middleware properly configured",
+      "timestamp": "2025-08-08T10:18:42.027Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Roles and permissions constants properly defined",
+      "timestamp": "2025-08-08T10:18:42.028Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Global error handler properly configured",
+      "timestamp": "2025-08-08T10:18:42.030Z"
+    },
+    {
+      "status": "FAIL",
+      "message": "Response helper utilities configuration issue",
+      "timestamp": "2025-08-08T10:18:42.031Z"
+    },
+    {
+      "status": "PASS",
+      "message": "Validation middleware properly configured",
+      "timestamp": "2025-08-08T10:18:42.032Z"
+    }
+  ]
+}

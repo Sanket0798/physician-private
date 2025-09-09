@@ -1,0 +1,1308 @@
+{
+  "info": {
+    "name": "Medical Survey System - Complete API Collection",
+    "description": "Comprehensive Postman collection for testing the Medical Survey System API with authentication flows, role-based permissions, and data validation tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "item": [
+    {
+      "name": "0. Setup & Health Check",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('API is running', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.message).to.include('running');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Authentication Flow",
+      "item": [
+        {
+          "name": "Check Email - Existing User",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/checkEmail?email={{superAdminEmail}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "checkEmail"],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "{{superAdminEmail}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Email exists', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.data.exists).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login - SuperAdmin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{superAdminEmail}}\",\n  \"password\": \"{{superAdminPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Login successful', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.data.token).to.exist;",
+                  "    pm.expect(jsonData.data.user.role).to.eql('SuperAdmin');",
+                  "    ",
+                  "    // Store token for subsequent requests",
+                  "    pm.environment.set('superAdminToken', jsonData.data.token);",
+                  "    pm.environment.set('superAdminUserId', jsonData.data.user.user_id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login - SalesPerson",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{salesPersonEmail}}\",\n  \"password\": \"{{salesPersonPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Login successful', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.data.token).to.exist;",
+                  "    pm.expect(jsonData.data.user.role).to.eql('SalesPerson');",
+                  "    ",
+                  "    // Store token for subsequent requests",
+                  "    pm.environment.set('salesPersonToken', jsonData.data.token);",
+                  "    pm.environment.set('salesPersonUserId', jsonData.data.user.user_id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register - New SalesPerson",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"newuser@example.com\",\n  \"firstName\": \"New\",\n  \"lastName\": \"User\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Registration successful', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.data.user.email).to.eql('newuser@example.com');",
+                  "    pm.expect(jsonData.data.user.isActive).to.eql(false);",
+                  "    ",
+                  "    // Store user ID for approval test",
+                  "    pm.environment.set('pendingUserId', jsonData.data.user.user_id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. User Management (SuperAdmin Only)",
+      "item": [
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{superAdminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/all",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "all"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Users retrieved successfully', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.data.users).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approve User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{superAdminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{pendingUserId}}\",\n  \"role\": \"SalesPerson\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users/approve",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "approve"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('User approved successfully', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.data.user.isActive).to.eql(true);",
+                  "    pm.expect(jsonData.data.user.role).to.eql('SalesPerson');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Physician Management",
+      "item": [
+        {
+          "name": "Get All Physicians - SuperAdmin",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{superAdminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/physicians/all",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "physicians", "all"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Physicians retrieved successfully', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.data.physicians).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Physician - SuperAdmin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{superAdminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Admin Created\",\n  \"specialty\": \"Cardiology\",\n  \"email\": \"admin.physician@example.com\",\n  \"phone\": \"+1234567890\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/physicians/create",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "physicians", "create"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Physician created successfully', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.data.physician.name).to.eql('Dr. Admin Created');",
+                  "    pm.expect(jsonData.data.physician.isActive).to.eql(true);",
+                  "    ",
+                  "    // Store physician ID for survey form tests",
+                  "    pm.environment.set('activePhysicianId', jsonData.data.physician.physician_id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Physician - SalesPerson",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{salesPersonToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Sales Created\",\n  \"specialty\": \"Neurology\",\n  \"email\": \"sales.physician@example.com\",\n  \"phone\": \"+1234567891\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/physicians/create",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "physicians", "create"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Physician created successfully (pending approval)', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.data.physician.name).to.eql('Dr. Sales Created');",
+                  "    pm.expect(jsonData.data.physician.isActive).to.eql(false);",
+                  "    pm.expect(jsonData.data.physician.is_custom).to.eql(true);",
+                  "    ",
+                  "    // Store physician ID for approval test",
+                  "    pm.environment.set('pendingPhysicianId', jsonData.data.physician.physician_id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approve Physician - SuperAdmin",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{superAdminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/physicians/{{pendingPhysicianId}}/approve",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "physicians", "{{pendingPhysicianId}}", "approve"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Physician approved successfully', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.data.physician.isActive).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Hospital Management",
+      "item": [
+        {
+          "name": "Get All Hospitals - SuperAdmin",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{superAdminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/hospitals/all",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "hospitals", "all"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Hospitals retrieved successfully', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.data.hospitals).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Hospital - SuperAdmin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{superAdminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Admin General Hospital\",\n  \"address\": \"123 Admin Street\",\n  \"city\": \"Admin City\",\n  \"state\": \"Admin State\",\n  \"pincode\": \"123456\",\n  \"email\": \"admin.hospital@example.com\",\n  \"phone\": \"+1234567890\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/hospitals/create",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "hospitals", "create"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Hospital created successfully', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.data.hospital.name).to.eql('Admin General Hospital');",
+                  "    pm.expect(jsonData.data.hospital.isActive).to.eql(true);",
+                  "    ",
+                  "    // Store hospital ID for survey form tests",
+                  "    pm.environment.set('activeHospitalId', jsonData.data.hospital.hospital_id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Hospital - SalesPerson",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{salesPersonToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sales Medical Center\",\n  \"address\": \"456 Sales Avenue\",\n  \"city\": \"Sales City\",\n  \"state\": \"Sales State\",\n  \"pincode\": \"654321\",\n  \"email\": \"sales.hospital@example.com\",\n  \"phone\": \"+1234567891\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/hospitals/create",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "hospitals", "create"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Hospital created successfully (pending approval)', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.data.hospital.name).to.eql('Sales Medical Center');",
+                  "    pm.expect(jsonData.data.hospital.isActive).to.eql(false);",
+                  "    pm.expect(jsonData.data.hospital.is_custom).to.eql(true);",
+                  "    ",
+                  "    // Store hospital ID for approval test",
+                  "    pm.environment.set('pendingHospitalId', jsonData.data.hospital.hospital_id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approve Hospital - SuperAdmin",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{superAdminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/hospitals/{{pendingHospitalId}}/approve",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "hospitals", "{{pendingHospitalId}}", "approve"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Hospital approved successfully', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.data.hospital.isActive).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Survey Form Management",
+      "item": [
+        {
+          "name": "Create Survey Form - SalesPerson",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{salesPersonToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"physician_id\": \"{{activePhysicianId}}\",\n  \"hospital_id\": \"{{activeHospitalId}}\",\n  \"no_of_patients_in_month\": 150,\n  \"no_of_bmt_patients\": 25,\n  \"no_of_aml_patients\": 10,\n  \"no_of_all_patients\": 8,\n  \"no_of_cml_patients\": 7,\n  \"no_of_mds_patients\": 5,\n  \"no_of_mf_patients\": 3,\n  \"no_of_et_patients\": 2,\n  \"no_of_pv_patients\": 4,\n  \"no_of_other_patients\": 6,\n  \"percentage_of_aml_patients_treated_with_intensive_chemotherapy\": 80.5,\n  \"percentage_of_aml_patients_treated_with_hypomethylating_agents\": 15.2,\n  \"percentage_of_aml_patients_treated_with_other_therapies\": 4.3,\n  \"percentage_of_all_patients_treated_with_intensive_chemotherapy\": 75.0,\n  \"percentage_of_all_patients_treated_with_hypomethylating_agents\": 20.0,\n  \"percentage_of_all_patients_treated_with_other_therapies\": 5.0,\n  \"percentage_of_cml_patients_treated_with_imatinib\": 60.0,\n  \"percentage_of_cml_patients_treated_with_dasatinib\": 25.0,\n  \"percentage_of_cml_patients_treated_with_nilotinib\": 10.0,\n  \"percentage_of_cml_patients_treated_with_bosutinib\": 3.0,\n  \"percentage_of_cml_patients_treated_with_ponatinib\": 2.0,\n  \"percentage_of_mds_patients_treated_with_hypomethylating_agents\": 70.0,\n  \"percentage_of_mds_patients_treated_with_lenalidomide\": 20.0,\n  \"percentage_of_mds_patients_treated_with_luspatercept\": 10.0,\n  \"percentage_of_mf_patients_treated_with_ruxolitinib\": 80.0,\n  \"percentage_of_mf_patients_treated_with_fedratinib\": 15.0,\n  \"percentage_of_mf_patients_treated_with_pacritinib\": 5.0,\n  \"percentage_of_et_patients_treated_with_hydroxyurea\": 60.0,\n  \"percentage_of_et_patients_treated_with_anagrelide\": 25.0,\n  \"percentage_of_et_patients_treated_with_interferon\": 15.0,\n  \"percentage_of_pv_patients_treated_with_hydroxyurea\": 70.0,\n  \"percentage_of_pv_patients_treated_with_interferon\": 20.0,\n  \"percentage_of_pv_patients_treated_with_ruxolitinib\": 10.0,\n  \"status\": \"draft\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/surveyForms/create",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "surveyForms", "create"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Survey form created successfully', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.data.surveyForm.status).to.eql('draft');",
+                  "    pm.expect(jsonData.data.surveyForm.no_of_patients_in_month).to.eql(150);",
+                  "    ",
+                  "    // Store survey form ID for subsequent tests",
+                  "    pm.environment.set('surveyFormId', jsonData.data.surveyForm.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get All Survey Forms - SalesPerson",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{salesPersonToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/surveyForms/all",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "surveyForms", "all"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Survey forms retrieved successfully', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.data.surveyForms).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Survey Form by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{salesPersonToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/surveyForms/{{surveyFormId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "surveyForms", "{{surveyFormId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Survey form retrieved successfully', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.data.surveyForm.id).to.eql(pm.environment.get('surveyFormId'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Role-Based Permission Tests",
+      "item": [
+        {
+          "name": "SalesPerson tries User Management (Should Fail)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{salesPersonToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/all",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "all"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 403', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test('Access denied for insufficient permissions', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(false);",
+                  "    pm.expect(jsonData.error.code).to.eql('INSUFFICIENT_PERMISSIONS');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SuperAdmin tries Survey Creation (Should Fail)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{superAdminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"physician_id\": \"{{activePhysicianId}}\",\n  \"hospital_id\": \"{{activeHospitalId}}\",\n  \"no_of_patients_in_month\": 100,\n  \"status\": \"draft\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/surveyForms/create",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "surveyForms", "create"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 403', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test('Access denied for insufficient permissions', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(false);",
+                  "    pm.expect(jsonData.error.code).to.eql('INSUFFICIENT_PERMISSIONS');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No Authentication Token (Should Fail)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/physicians/all",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "physicians", "all"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test('Authentication required', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(false);",
+                  "    pm.expect(jsonData.error.code).to.be.oneOf(['TOKEN_INVALID', 'INVALID_CREDENTIALS']);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Data Validation Tests",
+      "item": [
+        {
+          "name": "Login - Missing Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Validation error for missing email', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(false);",
+                  "    pm.expect(jsonData.error.code).to.be.oneOf(['VALIDATION_ERROR', 'REQUIRED_FIELD_MISSING']);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login - Invalid Email Format",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"invalid-email\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Validation error for invalid email format', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(false);",
+                  "    pm.expect(jsonData.error.code).to.be.oneOf(['INVALID_FORMAT', 'VALIDATION_ERROR']);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Physician - Missing Required Fields",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{superAdminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Incomplete\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/physicians/create",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "physicians", "create"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Validation error for missing specialty', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(false);",
+                  "    pm.expect(jsonData.error.code).to.be.oneOf(['VALIDATION_ERROR', 'REQUIRED_FIELD_MISSING']);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid UUID Format Test",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{superAdminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/physicians/invalid-uuid-format/approve",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "physicians", "invalid-uuid-format", "approve"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Validation error for invalid UUID format', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(false);",
+                  "    pm.expect(jsonData.error.code).to.eql('INVALID_FORMAT');",
+                  "    pm.expect(jsonData.error.message).to.include('UUID');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. Error Condition Tests",
+      "item": [
+        {
+          "name": "Route Not Found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/nonexistent",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "nonexistent"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Route not found error', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(false);",
+                  "    pm.expect(jsonData.error.code).to.eql('ROUTE_NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid Token Format",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer invalid-token-format"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/all",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "all"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test('Invalid token error', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(false);",
+                  "    pm.expect(jsonData.error.code).to.be.oneOf(['TOKEN_INVALID', 'TOKEN_EXPIRED']);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login with Invalid Credentials",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{superAdminEmail}}\",\n  \"password\": \"wrongpassword\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test('Invalid credentials error', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(false);",
+                  "    pm.expect(jsonData.error.code).to.eql('INVALID_CREDENTIALS');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Record Not Found",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{superAdminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/surveyForms/00000000-0000-0000-0000-000000000000",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "surveyForms", "00000000-0000-0000-0000-000000000000"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Record not found error', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(false);",
+                  "    pm.expect(jsonData.error.code).to.be.oneOf(['RECORD_NOT_FOUND', 'USER_NOT_FOUND']);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Set base URL if not already set",
+          "if (!pm.environment.get('baseUrl')) {",
+          "    pm.environment.set('baseUrl', 'http://localhost:3000');",
+          "}",
+          "",
+          "// Set default test credentials if not already set",
+          "if (!pm.environment.get('superAdminEmail')) {",
+          "    pm.environment.set('superAdminEmail', 'admin@medicalsystem.com');",
+          "}",
+          "if (!pm.environment.get('superAdminPassword')) {",
+          "    pm.environment.set('superAdminPassword', 'admin123');",
+          "}",
+          "if (!pm.environment.get('salesPersonEmail')) {",
+          "    pm.environment.set('salesPersonEmail', 'sales@medicalsystem.com');",
+          "}",
+          "if (!pm.environment.get('salesPersonPassword')) {",
+          "    pm.environment.set('salesPersonPassword', 'sales123');",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Global test to ensure all responses have proper structure",
+          "pm.test('Response time is less than 5000ms', function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+          "});",
+          "",
+          "pm.test('Response has proper content type', function () {",
+          "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+          "});",
+          "",
+          "pm.test('Response has success field', function () {",
+          "    const jsonData = pm.response.json();",
+          "    pm.expect(jsonData).to.have.property('success');",
+          "});"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "superAdminEmail",
+      "value": "admin@medicalsystem.com",
+      "type": "string"
+    },
+    {
+      "key": "superAdminPassword",
+      "value": "admin123",
+      "type": "string"
+    },
+    {
+      "key": "salesPersonEmail",
+      "value": "sales@medicalsystem.com",
+      "type": "string"
+    },
+    {
+      "key": "salesPersonPassword",
+      "value": "sales123",
+      "type": "string"
+    },
+    {
+      "key": "superAdminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "salesPersonToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "superAdminUserId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "salesPersonUserId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "pendingUserId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "activePhysicianId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "pendingPhysicianId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "activeHospitalId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "pendingHospitalId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "surveyFormId",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

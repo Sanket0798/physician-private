@@ -1,0 +1,162 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  user_id            Int          @id @default(autoincrement())
+  email              String       @unique
+  phone              String?
+  name               String
+  password           String
+  role               Role?
+  isActive           Boolean      @default(false)
+  assigned_zbm_id    Int?         // ZBM assigned to this ABM user
+  reset_token        String?
+  reset_token_expires DateTime?
+  created_at         DateTime     @default(now())
+  updated_at         DateTime     @updatedAt
+  
+  // Relations
+  created_hospitals  Hospital[]
+  created_physicians Physician[]
+  survey_forms       SurveyForm[]
+  
+  // Self-referential relation for ZBM assignment
+  assigned_zbm       User?        @relation("ZBMAssignment", fields: [assigned_zbm_id], references: [user_id])
+  assigned_abms      User[]       @relation("ZBMAssignment")
+
+  @@map("users")
+}
+
+model Physician {
+  physician_id Int          @id @default(autoincrement())
+  name         String
+  specialty    String?
+  email        String?
+  phone        String?
+  created_by   Int
+  is_custom    Boolean      @default(false)
+  isActive     Boolean      @default(false)
+  created_at   DateTime     @default(now())
+  updated_at   DateTime     @updatedAt
+  creator      User         @relation(fields: [created_by], references: [user_id], onDelete: Cascade)
+  survey_forms SurveyForm[]
+
+  @@index([created_by], map: "physicians_created_by_fkey")
+  @@map("physicians")
+}
+
+model Hospital {
+  hospital_id  Int          @id @default(autoincrement())
+  name         String
+  address      String?
+  city         String?
+  state        String?
+  pincode      String?
+  email        String?
+  phone        String?
+  created_by   Int
+  is_custom    Boolean      @default(false)
+  isActive     Boolean      @default(false)
+  created_at   DateTime     @default(now())
+  updated_at   DateTime     @updatedAt
+  creator      User         @relation(fields: [created_by], references: [user_id], onDelete: Cascade)
+  survey_forms SurveyForm[]
+
+  @@index([created_by], map: "hospitals_created_by_fkey")
+  @@map("hospitals")
+}
+
+model SurveyForm {
+  id                                                  Int       @id @default(autoincrement())
+  form_id                                             Int
+  user_id                                             Int
+  physician_id                                        Int
+  hospital_id                                         Int
+  specialty                                           String?
+  no_of_patients_in_month                             Int       @default(0)
+  no_of_bmt_patients                                  Int       @default(0)
+  sof_oop_without_insurance                           Int       @default(0)
+  sof_oop_with_insurance                              Int       @default(0)
+  sof_cghs                                            Int       @default(0)
+  sof_esi                                             Int       @default(0)
+  sof_railways                                        Int       @default(0)
+  sof_echs                                            Int       @default(0)
+  sof_psus                                            Int       @default(0)
+  sof_state_government                                Int       @default(0)
+  sof_defence                                         Int       @default(0)
+  oop_patients_with_affordability_percentage          Int       @default(0)
+  pd_all_patients_percentage                          Int       @default(0)
+  pd_other_hemat_malignancies_percentage              Int       @default(0)
+  pd_nhl_patients_percentage                          Int       @default(0)
+  pd_glioblastomas_percentage                         Int       @default(0)
+  pd_mm_patients_percentage                           Int       @default(0)
+  pd_other_solid_tumours_percentage                   Int       @default(0)
+  all_patients_newly_diagnosed_percentage             Int       @default(0)
+  all_patients_relapsed_percentage                    Int       @default(0)
+  all_patients_refractory_percentage                  Int       @default(0)
+  all_patients_2nd_opinion_percentage                 Int       @default(0)
+  all_patients_maintence_percentage                   Int       @default(0)
+  nhl_patients_newly_diagnosed_percentage             Int       @default(0)
+  nhl_patients_relapsed_percentage                    Int       @default(0)
+  nhl_patients_refractory_percentage                  Int       @default(0)
+  nhl_patients_2nd_opinion_percentage                 Int       @default(0)
+  nhl_patients_maintenance_percentage                 Int       @default(0)
+  mm_patients_newly_diagnosed_percentage              Int       @default(0)
+  mm_patients_relapsed_percentage                     Int       @default(0)
+  mm_patients_refractory_percentage                   Int       @default(0)
+  mm_patients_2nd_opinion_percentage                  Int       @default(0)
+  mm_patients_maintenance_percentage                  Int       @default(0)
+  other_hemat_malignancies_newly_diagnosed_percentage Int       @default(0)
+  other_hemat_malignancies_relapsed_percentage        Int       @default(0)
+  other_hemat_malignancies_refractory_percentage      Int       @default(0)
+  other_hemat_malignancies_2nd_opinion_percentage     Int       @default(0)
+  other_hemat_malignancies_maintenance_percentage     Int       @default(0)
+  glioblastomas_newly_diagnosed_percentage            Int       @default(0)
+  glioblastomas_relapsed_percentage                   Int       @default(0)
+  glioblastomas_refractory_percentage                 Int       @default(0)
+  glioblastomas_2nd_opinion_percentage                Int       @default(0)
+  glioblastomas_maintenance_percentage                Int       @default(0)
+  other_solid_tumours_newly_diagnosed_percentage      Int       @default(0)
+  other_solid_tumours_relapsed_percentage             Int       @default(0)
+  other_solid_tumours_refractory_percentage           Int       @default(0)
+  other_solid_tumours_2nd_opinion_percentage          Int       @default(0)
+  other_solid_tumours_maintenance_percentage          Int       @default(0)
+  age_distribution_all_patients_below_15              Int       @default(0)
+  age_distribution_all_patients_above_15              Int       @default(0)
+  age_distribution_nhl_patients_below_15              Int       @default(0)
+  age_distribution_nhl_patients_above_15              Int       @default(0)
+  status                                              String    @default("draft")
+  
+  // Workflow fields
+  zbm_reviewed_by                                     Int?      // ZBM who reviewed
+  zbm_reviewed_at                                     DateTime?
+  zbm_comments                                        String?
+  ma_reviewed_by                                      Int?      // Medical Advisor who reviewed
+  ma_reviewed_at                                      DateTime?
+  ma_comments                                         String?
+  
+  additional_insight                                  String?   @default("")
+  created_at                                          DateTime  @default(now())
+  updated_at                                          DateTime  @updatedAt
+  hospital                                            Hospital  @relation(fields: [hospital_id], references: [hospital_id], onDelete: Cascade)
+  physician                                           Physician @relation(fields: [physician_id], references: [physician_id], onDelete: Cascade)
+  user                                                User      @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+
+  @@index([hospital_id], map: "survey_forms_hospital_id_fkey")
+  @@index([physician_id], map: "survey_forms_physician_id_fkey")
+  @@index([user_id], map: "survey_forms_user_id_fkey")
+  @@map("survey_forms")
+}
+
+enum Role {
+  SuperAdmin
+  MedicalAdvisor
+  ZonalBusinessManager
+  SalesPerson // This is Area Business Manager (ABM) for backward compatibility
+}
